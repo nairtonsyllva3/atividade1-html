@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,23 +8,35 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="container">
-        <h1>Pecas</h1>
-        <p class="Subtitulo">Lista de Pecas</p>
 
-        <ol class="lista">
-            <li>parachoque</li>
-            <li>farol Dianteiro</li>
-            <li>retrovisor</li>
-            <li>parachoqueTraseiro</li>
-            <li>cambio</li>
-            <li>Kit turbo</li>
-            <li>Ponteira de escape</li>
-            <li>fusiveis</li>
-            <li>farol de milha</li>
-            <li>volante</li>
-        </ol>
-  </main>
-  
+    <div class="container">
+
+        <h1>Buscar Produtos</h1>
+        <p class="Subtitulo">Encontre a peça que você precisa</p>
+
+        <!-- Buscar produtos -->
+        <div class="linha-Controle">
+            <input type="text" id="searchInput"
+            placeholder="Digite o nome do produto">
+        </div>
+
+        <!-- Adicionar produtos -->
+        <div class="linha-Controle">
+            <input type="text" id="addInput"
+            placeholder="Digite o nome do produto para adicionar">
+
+            <button type="button" id="botao-adicionar">
+                Adicionar Produto
+            </button>
+        </div>
+
+        <!-- Lista de produtos -->
+        <ul id="lista-itens"></ul>
+
+    </div>
+
+    <!-- Conectar com JavaScript -->
+    <script src="script.js"></script>
+
 </body>
 </html>
