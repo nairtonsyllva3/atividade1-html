@@ -3,111 +3,128 @@
 const searchInput = document.getElementById("searchInput");
 const addInput = document.getElementById("addInput");
 const botaoAdicionar = document.getElementById("botao-adicionar");
-const listaItens = document.getElementById("lista-itens");
+const listaCarros = document.getElementById("lista-carros");
 
-// Criar uma lista para armazenar os produtos
-let produtos = [];
+// Criar lista inicial de carros
+let carros = [
+    "Chevrolet Onix",
+    "Fiat Argo",
+    "Volkswagen Gol",
+    "Renault Kwid",
+    "Hyundai HB20",
+    "Honda Civic",
+    "Mini Cooper",
+    "Mitsubishi Lancer Evolution",
+    "Volkswagen Golf GTI",
+    "Nissan GTR R35"
+];
 
-// Função para mostrar os produtos na tela
-function mostrarProdutos(lista = produtos) {
+// Função para mostrar os carros
+function mostrarCarros(lista = carros) {
 
-    // Limpar a lista antes de atualizar
-    listaItens.innerHTML = "";
+    // Limpar a lista
+    listaCarros.innerHTML = "";
 
-    // Percorrer todos os produtos
-    lista.forEach((produto) => {
+    // Percorrer os carros
+    lista.forEach((nomeCarro) => {
 
-        // Criar um item da lista
+        // Criar elemento li
         const li = document.createElement("li");
 
-        // Criar o nome do produto
+        // Criar elemento span
         const nome = document.createElement("span");
-        nome.textContent = produto;
+        nome.textContent = nomeCarro;
 
-        // Criar botão de remover
+        // Criar botão remover
         const botaoRemover = document.createElement("button");
         botaoRemover.textContent = "Remover";
         botaoRemover.classList.add("botao-remover");
 
-        // Adicionar evento ao botão remover
+        // Evento para remover o carro
         botaoRemover.addEventListener("click", function() {
 
-            produtos = produtos.filter(item => item !== produto);
+            carros = carros.filter(carro => carro !== nomeCarro);
 
-            mostrarProdutos();
+            pesquisarCarros();
         });
 
-        // Adicionar elementos ao item da lista
+        // Adicionar elementos ao li
         li.appendChild(nome);
         li.appendChild(botaoRemover);
 
-        // Adicionar item na lista HTML
-        listaItens.appendChild(li);
+        // Adicionar li à lista
+        listaCarros.appendChild(li);
 
     });
+
 }
 
-// Função para adicionar produtos
-function adicionarProduto() {
+// Função para adicionar carros
+function adicionarCarro() {
 
-    // Capturar o texto digitado
-    const nomeProduto = addInput.value.trim();
+    // Capturar o nome digitado
+    const nomeCarro = addInput.value.trim();
 
-    // Verificar se o campo está vazio
-    if (nomeProduto === "") {
-        alert("Digite o nome de um produto!");
+    // Verificar se está vazio
+    if (nomeCarro === "") {
+        alert("Digite o nome de um carro!");
         return;
     }
 
-    // Verificar se o produto já existe
-    const existe = produtos.some(
-        produto => produto.toLowerCase() === nomeProduto.toLowerCase()
+    // Verificar se já existe
+    const existe = carros.some(carro =>
+        carro.toLowerCase() === nomeCarro.toLowerCase()
     );
 
     if (existe) {
-        alert("Este produto já está cadastrado!");
+        alert("Este carro já está cadastrado!");
         return;
     }
 
-    // Adicionar produto à lista
-    produtos.push(nomeProduto);
+    // Adicionar carro
+    carros.push(nomeCarro);
 
-    // Atualizar a tela
-    mostrarProdutos();
+    // Atualizar lista
+    pesquisarCarros();
 
-    // Limpar o campo
+    // Limpar campo
     addInput.value = "";
 
-    // Colocar o cursor no campo
+    // Focar no campo
     addInput.focus();
+
 }
 
 // Evento do botão adicionar
-botaoAdicionar.addEventListener("click", adicionarProduto);
+botaoAdicionar.addEventListener("click", adicionarCarro);
 
-// Permitir adicionar usando a tecla Enter
+// Adicionar carro pressionando Enter
 addInput.addEventListener("keydown", function(event) {
 
     if (event.key === "Enter") {
-        adicionarProduto();
+        adicionarCarro();
     }
 
 });
 
-// Função para pesquisar produtos
-searchInput.addEventListener("input", function() {
+// Função de pesquisa
+function pesquisarCarros() {
 
-    // Capturar o texto da pesquisa
+    // Capturar texto da pesquisa
     const pesquisa = searchInput.value.toLowerCase().trim();
 
-    // Filtrar os produtos
-    const produtosFiltrados = produtos.filter(produto =>
-        produto.toLowerCase().includes(pesquisa)
+    // Filtrar carros pelo nome
+    const carrosFiltrados = carros.filter(carro =>
+        carro.toLowerCase().includes(pesquisa)
     );
 
-    // Mostrar somente os resultados encontrados
-    mostrarProdutos(produtosFiltrados);
+    // Mostrar resultados
+    mostrarCarros(carrosFiltrados);
 
-});
+}
 
+// Pesquisar automaticamente enquanto digita
+searchInput.addEventListener("input", pesquisarCarros);
 
+// Mostrar todos os carros ao abrir a página
+mostrarCarros();

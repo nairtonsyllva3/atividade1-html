@@ -1,47 +1,60 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>LOJA NSCAR</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="container">
 
         <h1>NSCAR</h1>
-        <p class="Subtitulo">Encontre o carro que você precisa</p>
-       
 
-        <!-- Listar carros -->
-               <ul id="lista-itens"></ul>
-    
+        <p class="Subtitulo">
+            Encontre o carro que você precisa
+        </p>
 
-        <!-- Buscar produtos -->
+        <!-- Buscar carros -->
         <div class="linha-Controle">
-            <input type="text" id="searchInput"
-            placeholder="Digite o nome do carro">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Digite o nome do carro"
+            >
+
         </div>
 
-        <!-- Adicionar produtos -->
+        <!-- Adicionar carros -->
         <div class="linha-Controle">
-            <input type="text" id="addInput"
-            placeholder="Digite o nome do carro para adicionar">
+
+            <input
+                type="text"
+                id="addInput"
+                placeholder="Digite o nome do carro para adicionar"
+            >
 
             <button type="button" id="botao-adicionar">
                 Adicionar Carro
             </button>
+
         </div>
 
-        <!-- Lista de produtos -->
-        <ul id="lista-itens"></ul>
+        <!-- Lista de carros -->
+        <ol id="lista-carros"></ol>
 
     </div>
 
-    <!-- Conectar com JavaScript -->
-    <script src="script.js"></script>
+    <!-- Conectar JavaScript -->
+    <script src="script.js" defer></script>
 
 </body>
+
 </html>
