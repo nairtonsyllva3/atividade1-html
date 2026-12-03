@@ -1,100 +1,329 @@
 
+:root {
+    --vermelho: #ed1018;
+    --vermelho-escuro: #bd0d14;
+    --texto: #202124;
+    --cinza: #6b7280;
+    --borda: #e7e7e7;
+}
+
 * {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-    
-    font-family: Arial, sans-serif;
-    background: #ffffff;
-    color: rgb(255, 255, 255);
-    padding: 24px;
+    background: #fff;
+    color: var(--texto);
+    font-family: Arial, Helvetica, sans-serif;
 }
 
-.container {
-    max-width: 500px;
+/* Cabeçalho */
+
+.topo {
+    width: 100%;
+    background: #050505;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.topo img {
+    display: block;
+    width: 100%;
+    max-height: 430px;
+    object-fit: contain;
+}
+
+/* Conteúdo */
+
+.conteudo {
+    width: min(1280px, 94%);
     margin: 0 auto;
-    background: #ffffff;
-    padding: 24px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+    padding: 42px 0 55px;
+}
+
+.apresentacao {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.etiqueta {
+    color: var(--vermelho);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
 h1 {
-    text-align: center;
-    margin-bottom: 8px;
-    color: rgb(0, 0, 0);
+    font-size: clamp(27px, 4vw, 40px);
+    margin: 11px 0 9px;
 }
 
-.Subtitulo {
-    text-align: center;
-    color: rgb(0, 0, 0);
-    margin-bottom: 24px;
+.apresentacao p,
+.titulo-lista p {
+    color: var(--cinza);
+    line-height: 1.5;
 }
 
-.linha-Controle {
+/* Pesquisa e cadastro */
+
+.controles {
     display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0 auto 42px;
+    max-width: 1050px;
+}
+
+.campo-pesquisa {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px;
+    height: 48px;
+    padding: 0 15px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.campo-pesquisa span {
+    font-size: 25px;
+    color: var(--cinza);
 }
 
 input {
-    flex: 1;
-    min-width: 0;
-    padding: 10px;
-    border: 1px solid rgb(176, 176, 176);
-    border-radius: 6px;
-    font-size: 14px;
-    outline: none;
+    font: inherit;
 }
 
-input:focus {
-    border-color: rgb(0, 150, 255);
+.campo-pesquisa input,
+.adicionar input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--texto);
 }
 
-#botao-adicionar {
-    background-color: white;
-    color: black;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 6px;
-    font-weight: bold;
+.adicionar {
+    display: flex;
+    gap: 9px;
+    width: min(470px, 48%);
+}
+
+.adicionar input {
+    min-width: 100px;
+    height: 48px;
+    padding: 0 13px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+}
+
+/* Botões */
+
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 0 17px;
+    background: var(--vermelho);
+    color: white;
+    font-weight: 700;
     cursor: pointer;
+    transition: background .2s, transform .2s;
+    white-space: nowrap;
 }
 
-#botao-adicionar:hover {
-    background-color: rgb(200, 200, 200);
+button:hover {
+    background: var(--vermelho-escuro);
+    transform: translateY(-1px);
 }
 
-ul {
-    list-style: none;
-    margin: 8px;
+/* Título da lista */
+
+.titulo-lista {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
-li {
-    background: rgb(0, 0, 0);
-    padding: 10px 12px;
-    border: 1px solid rgb(176, 176, 176);
-    border-radius: 6px;
-    margin-bottom: 8px;
+.titulo-lista h2 {
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.titulo-lista p {
+    font-size: 14px;
+}
+
+.contador {
+    color: var(--cinza);
+    font-size: 13px;
+    white-space: nowrap;
+    padding-bottom: 3px;
+}
+
+/* Carros na horizontal */
+
+.carros {
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 5px 3px 22px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #c7c7c7 #f2f2f2;
+}
+
+/* Cartões */
+
+.card {
+    flex: 0 0 280px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.07);
+    scroll-snap-align: start;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(0,0,0,.12);
+}
+
+/* Imagens */
+
+.card img {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background: #f1f1f1;
+}
+
+/* Conteúdo do cartão */
+
+.card-conteudo {
+    padding: 16px;
+}
+
+.card h3 {
+    font-size: 17px;
+    min-height: 40px;
+    line-height: 1.3;
+    margin-bottom: 14px;
+}
+
+.card-acoes {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
 }
 
-.botao-remover {
-    background-color: red;
-    color: white;
-    border: none;
-    padding: 6px 10px;
-    border-radius: 4px;
-    cursor: pointer;
+.card-acoes small {
+    color: var(--cinza);
 }
 
-.botao-remover:hover {
-    background-color: darkred;
+/* Botão remover */
+
+.card .botao-remover {
+    padding: 9px 13px;
+    font-size: 12px;
+    background: #f1f1f1;
+    color: #555;
 }
 
+.card .botao-remover:hover {
+    background: #ffe5e5;
+    color: #b00000;
+}
 
+/* Mensagem de pesquisa */
+
+.mensagem-vazia {
+    padding: 35px 10px;
+    text-align: center;
+    color: var(--cinza);
+}
+
+/* Rodapé */
+
+footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 24px 12px;
+    border-top: 1px solid var(--borda);
+    color: var(--black);
+    font-size: 13px;
+}
+
+footer strong {
+    color: var(--vermelho);
+    font-size: 20px;
+    font-style: italic;
+}
+
+/* Responsividade */
+
+@media (max-width: 700px) {
+
+    .topo img {
+        min-height: 160px;
+        object-fit: cover;
+    }
+
+    .conteudo {
+        padding: 30px 0 40px;
+    }
+
+    .controles {
+        flex-direction: column;
+        align-items: stretch;
+        margin-bottom: 32px;
+    }
+
+    .adicionar {
+        width: 100%;
+    }
+
+    .adicionar button {
+        padding: 0 12px;
+    }
+
+    .card {
+        flex-basis: 245px;
+    }
+
+    .card img {
+        height: 155px;
+    }
+
+    .titulo-lista h2 {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 390px) {
+
+    .adicionar {
+        flex-direction: column;
+    }
+
+    .adicionar button {
+        min-height: 44px;
+    }
+
+}
