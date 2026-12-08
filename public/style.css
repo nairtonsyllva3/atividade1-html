@@ -1,0 +1,433 @@
+
+/* =====================================
+   CONFIGURAÇÕES GERAIS
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f5f5f5;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =====================================
+   MENU
+===================================== */
+
+.navbar-brand {
+    font-size: 25px;
+    letter-spacing: 1px;
+}
+
+
+/* =====================================
+   CARROSSEL
+===================================== */
+
+.carousel-item img {
+    width: 100%;
+    height: 390px;
+    object-fit: cover;
+}
+
+.carousel-caption {
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+    padding: 12px;
+    bottom: 25px;
+    color: white;
+}
+
+
+/* =====================================
+   SEÇÃO DE MODELOS
+===================================== */
+
+.modelos-section {
+    padding: 35px 20px 45px;
+    background: #ffffff;
+}
+
+.titulo-modelos {
+    font-size: 26px;
+    font-weight: 750;
+    color: #292929;
+    margin-bottom: 25px;
+}
+
+
+/* =====================================
+   CATEGORIAS
+===================================== */
+
+.categorias-scroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 5px 2px 15px;
+    margin-bottom: 20px;
+    scrollbar-width: thin;
+}
+
+.categoria-btn {
+    flex: 0 0 auto;
+    padding: 12px 24px;
+    border: 1px solid #dedede;
+    border-radius: 30px;
+    background: white;
+    color: #333333;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.categoria-btn:hover,
+.categoria-btn.ativa {
+    background: #292631;
+    color: white;
+    border-color: #292631;
+}
+
+
+/* =====================================
+   RESULTADOS
+===================================== */
+
+.resultado-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.resultado-topo h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+}
+
+#contador-veiculos {
+    color: #777777;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   CARDS HORIZONTAIS
+===================================== */
+
+.modelos-scroll {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 5px 2px 18px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+}
+
+/* CARD INDIVIDUAL */
+.modelo-card {
+    position: relative;
+    display: block;
+    flex: 0 0 245px;
+    height: 300px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #dedede;
+    color: white;
+    text-decoration: none;
+    scroll-snap-align: start;
+    transition: transform 0.3s ease;
+}
+
+.modelo-card:hover {
+    transform: translateY(-5px);
+    color: white;
+}
+
+/* IMAGEM DO CARRO */
+.modelo-card > img.carro-imagem {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.modelo-card:hover > img.carro-imagem {
+    transform: scale(1.06);
+}
+
+
+/* =====================================
+   DEGRADÊ DO CARD
+===================================== */
+
+.modelo-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(10, 10, 20, 0.96) 0%,
+        rgba(10, 10, 20, 0.55) 36%,
+        transparent 75%
+    );
+    pointer-events: none;
+}
+
+
+/* =====================================
+   LOGO DAS MONTADORAS
+===================================== */
+
+.marca-logo {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 2;
+
+    width: 43px;
+    height: 43px;
+
+    padding: 6px;
+
+    background-color: #ffffff;
+    border-radius: 50%;
+
+    object-fit: contain;
+    display: block;
+}
+
+
+/* =====================================
+   INFORMAÇÕES DO VEÍCULO
+===================================== */
+
+.modelo-info {
+    position: absolute;
+    bottom: 18px;
+    left: 17px;
+    right: 12px;
+    z-index: 2;
+    color: white;
+}
+
+.modelo-info span {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.modelo-info h4 {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 3px 0 7px;
+    color: white;
+}
+
+.modelo-info p {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+    color: white;
+}
+
+.texto-detalhes {
+    display: inline-block;
+    font-size: 12px !important;
+    margin-top: 8px;
+    color: #ffffff;
+    opacity: 0.85;
+}
+
+
+/* =====================================
+   MENSAGEM SEM RESULTADOS
+===================================== */
+
+#mensagemSemResultados {
+    padding: 25px;
+    text-align: center;
+    color: #777777;
+    background: #f7f7f7;
+    border-radius: 10px;
+}
+
+
+/* =====================================
+   RODAPÉ
+===================================== */
+
+.rodape {
+    background: #25232b;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+}
+
+.rodape h4 {
+    font-weight: 800;
+}
+
+.rodape p {
+    font-size: 13px;
+    color: #cccccc;
+    margin: 8px 0;
+}
+
+
+/* =====================================
+   PÁGINA DE DETALHES
+===================================== */
+
+.pagina-detalhes {
+    padding-top: 35px;
+    padding-bottom: 50px;
+}
+
+.link-voltar {
+    color: #333333;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.link-voltar:hover {
+    color: #dc3545;
+}
+
+.detalhe-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    gap: 25px;
+    align-items: start;
+}
+
+.galeria-carro,
+.caixa-informacoes {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+}
+
+.foto-principal {
+    width: 100%;
+    height: 390px;
+    object-fit: contain;
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.miniaturas {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.miniatura-btn {
+    width: 85px;
+    height: 65px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    overflow: hidden;
+    padding: 0;
+    background: #eeeeee;
+    cursor: pointer;
+}
+
+.miniatura-btn.ativa {
+    border-color: #dc3545;
+}
+
+.miniatura-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.preco-detalhe {
+    color: #16864c;
+    font-size: 29px;
+    font-weight: 800;
+    margin: 18px 0;
+}
+
+.tabela-caracteristicas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.caracteristica {
+    background: #f5f5f5;
+    padding: 13px;
+    border-radius: 8px;
+}
+
+.caracteristica small {
+    display: block;
+    color: #777777;
+    margin-bottom: 5px;
+}
+
+.caracteristica strong {
+    font-size: 14px;
+}
+
+.btn-whatsapp {
+    display: block;
+    width: 100%;
+    background: #198754;
+    color: white;
+    padding: 14px;
+    text-align: center;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 20px;
+}
+
+.btn-whatsapp:hover {
+    background: #146c43;
+    color: white;
+}
+
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 768px) {
+
+    .carousel-item img {
+        height: 260px;
+    }
+
+    .modelos-section {
+        padding: 25px 12px;
+    }
+
+    .modelo-card {
+        flex-basis: 220px;
+        height: 280px;
+    }
+
+    .detalhe-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .foto-principal {
+        height: 270px;
+    }
+
+}
