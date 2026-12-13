@@ -153,16 +153,19 @@ body {
 }
 
 /* IMAGEM DO CARRO */
-.modelo-card > img.carro-imagem {
+.modelo-card > img.modelo-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
     display: block;
+
+    object-fit: cover;
+    object-position: center 60%;
+
     transition: transform 0.4s ease;
 }
 
-.modelo-card:hover > img.carro-imagem {
-    transform: scale(1.06);
+.modelo-card:hover > img.modelo-img {
+    transform: scale(1.04);
 }
 
 
@@ -430,4 +433,331 @@ body {
         height: 270px;
     }
 
+}
+
+/* =====================================
+   INFORMAÇÕES MODERNAS DO VEÍCULO
+===================================== */
+
+#detalhesVeiculo .col-lg-5 {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+}
+
+/* NOME DO VEÍCULO */
+
+#detalhesVeiculo .col-lg-5 h2 {
+    font-size: 30px;
+    font-weight: 800;
+    color: #25232b;
+    line-height: 1.25;
+    margin-bottom: 12px;
+}
+
+/* PREÇO */
+
+#detalhesVeiculo .col-lg-5 h3 {
+    display: inline-block;
+    color: #16864c !important;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 5px 0 20px;
+}
+
+/* LINHA DIVISÓRIA */
+
+#detalhesVeiculo .col-lg-5 hr {
+    border: none;
+    height: 1px;
+    background: #e8e8e8;
+    opacity: 1;
+    margin: 5px 0 20px;
+}
+
+/* INFORMAÇÕES DO VEÍCULO */
+
+#detalhesVeiculo .col-lg-5 p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    padding: 13px 14px;
+    margin-bottom: 9px;
+
+    background: #f7f8fa;
+    border: 1px solid #eeeeee;
+    border-radius: 9px;
+
+    color: #444444;
+    font-size: 14px;
+}
+
+/* NOMES DAS INFORMAÇÕES */
+
+#detalhesVeiculo .col-lg-5 p strong {
+    color: #25232b;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* BOTÃO VOLTAR */
+
+#detalhesVeiculo .col-lg-5 .btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    font-weight: 700;
+    margin-top: 22px !important;
+    transition: 0.3s;
+}
+
+#detalhesVeiculo .col-lg-5 .btn:hover {
+    background: #dc3545;
+    border-color: #dc3545;
+    transform: translateY(-2px);
+}
+
+/* IMAGEM PRINCIPAL */
+
+#detalhesVeiculo .col-lg-7 img {
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 768px) {
+
+    #detalhesVeiculo .col-lg-5 {
+        padding: 20px;
+    }
+
+    #detalhesVeiculo .col-lg-5 h2 {
+        font-size: 25px;
+    }
+
+    #detalhesVeiculo .col-lg-5 h3 {
+        font-size: 25px;
+    }
+
+}
+
+/* =====================================
+   ENQUADRAMENTO DO CARROSSEL
+===================================== */
+
+.carousel-item {
+    overflow: hidden;
+    background: #222;
+}
+
+.carousel-item img {
+    width: 100%;
+    height: clamp(280px, 32vw, 420px);
+    object-fit: cover;
+    object-position: center 50%;
+    display: block;
+}
+
+/* =====================================
+   ENQUADRAMENTO DOS CARDS
+===================================== */
+
+.modelo-card {
+    flex: 0 0 250px;
+    height: 310px;
+    background: #252525;
+}
+
+/* Imagem do veículo */
+
+.modelo-card > img.modelo-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+
+    object-fit: cover;
+    object-position: center center;
+
+    transition: transform 0.4s ease;
+}
+
+/* Efeito ao passar o mouse */
+
+.modelo-card:hover > img.modelo-img {
+    transform: scale(1.04);
+}
+
+/* =====================================
+   AJUSTES PARA CELULAR
+===================================== */
+
+@media (max-width: 768px) {
+
+    .carousel-item img {
+        height: 260px;
+        object-position: center center;
+    }
+
+    .modelo-card {
+        flex-basis: 220px;
+        height: 290px;
+    }
+
+}
+
+/* =====================================
+   NOVO LAYOUT DOS CARDS NSCAR
+===================================== */
+
+.modelo-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 250px;
+    height: 310px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #222;
+    text-decoration: none;
+}
+
+/* IMAGEM NA PARTE SUPERIOR */
+
+.modelo-card > img.modelo-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    object-position: center;
+    background: #eeeeee;
+    transition: transform 0.3s ease;
+}
+
+.modelo-card:hover > img.modelo-img {
+    transform: scale(1.04);
+}
+
+/* REMOVER GRADIENTE ANTIGO */
+
+.modelo-card::after {
+    display: none;
+}
+
+/* INFORMAÇÕES NA PARTE INFERIOR */
+
+.modelo-card .modelo-info {
+    position: absolute;
+    top: 175px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 13px;
+    background: #25232b;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.modelo-card .modelo-info p {
+    font-size: 12px;
+    margin: 2px 0;
+    color: #ffffff;
+}
+
+.modelo-card .modelo-info h4 {
+    font-size: 17px;
+    margin: 2px 0 5px;
+    color: #ffffff;
+}
+
+.modelo-card .modelo-info h5 {
+    font-size: 16px;
+    margin: 3px 0;
+    color: #ffffff;
+}
+
+/* CELULAR */
+
+@media (max-width: 768px) {
+    .modelo-card {
+        flex-basis: 230px;
+        height: 300px;
+    }
+
+    .modelo-card > img.modelo-img {
+        height: 165px;
+    }
+
+    .modelo-card .modelo-info {
+        top: 165px;
+    }
+}
+
+/* =====================================
+   CARDS: MARCA E MODELO
+===================================== */
+
+.modelo-card {
+    height: 270px;
+    background: #25232b;
+}
+
+/* IMAGEM */
+
+.modelo-card > img.modelo-img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* ÁREA DE INFORMAÇÕES */
+
+.modelo-card .modelo-info {
+    display: block;
+    position: absolute;
+    top: 190px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 13px;
+    background: #25232b;
+}
+
+/* MOSTRAR MARCA */
+
+.modelo-card .modelo-marca {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 3px;
+    color: #cccccc;
+}
+
+/* MOSTRAR MODELO */
+
+.modelo-card .modelo-nome {
+    display: block;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+    color: #ffffff;
+}
+
+/* ESCONDER OUTRAS INFORMAÇÕES */
+
+.modelo-card .modelo-ano,
+.modelo-card .modelo-km,
+.modelo-card .modelo-preco,
+.modelo-card .modelo-categorias {
+    display: none;
 }

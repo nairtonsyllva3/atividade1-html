@@ -1,0 +1,257 @@
+
+/* ========================================
+   NSCAR - PAINEL ADMINISTRATIVO
+======================================== */
+
+
+/* CONFIGURAÇÕES GERAIS */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f4f4;
+    color: #222;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* ========================================
+   MENU
+======================================== */
+
+.navbar {
+    background: #111 !important;
+}
+
+.navbar-brand {
+    font-size: 25px;
+    letter-spacing: 2px;
+}
+
+
+/* ========================================
+   TÍTULOS
+======================================== */
+
+main h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #171717;
+}
+
+.painel-card h2 {
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 25px;
+    color: #222;
+}
+
+
+/* ========================================
+   PAINÉIS
+======================================== */
+
+.painel-card {
+    background: #fff;
+    padding: 28px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+    border: 1px solid #e5e5e5;
+}
+
+
+/* ========================================
+   FORMULÁRIOS
+======================================== */
+
+.form-label {
+    font-weight: 600;
+    color: #333;
+}
+
+.form-control,
+.form-select {
+    min-height: 43px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+}
+
+
+/* ========================================
+   BOTÕES
+======================================== */
+
+.btn {
+    border-radius: 6px;
+    font-weight: 600;
+    padding: 9px 16px;
+}
+
+.btn-danger {
+    background: #d71920;
+    border-color: #d71920;
+}
+
+.btn-danger:hover {
+    background: #b51219;
+    border-color: #b51219;
+}
+
+
+/* ========================================
+   CATEGORIAS
+======================================== */
+
+.lista-categorias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+    background: #f8f8f8;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    min-height: 55px;
+}
+
+.categoria-opcao {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.categoria-opcao:hover {
+    border-color: #dc3545;
+    background: #fff5f5;
+}
+
+.categoria-opcao input {
+    accent-color: #dc3545;
+    cursor: pointer;
+}
+
+.categoria-opcao span {
+    font-size: 14px;
+}
+
+
+/* ========================================
+   TABELA DE VEÍCULOS
+======================================== */
+
+.table {
+    margin-bottom: 0;
+    background: #fff;
+}
+
+.table thead th {
+    background: #171717;
+    color: #fff;
+    white-space: nowrap;
+    padding: 14px;
+}
+
+.table tbody td {
+    padding: 13px;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover {
+    background: #f8f8f8;
+}
+
+
+/* ========================================
+   AÇÕES DA TABELA
+======================================== */
+
+.acoes-veiculo {
+    white-space: nowrap;
+}
+
+.acoes-veiculo .btn {
+    margin-bottom: 3px;
+}
+
+
+/* ========================================
+   MENSAGENS
+======================================== */
+
+.alert {
+    border-radius: 7px;
+    font-weight: 500;
+}
+
+
+/* ========================================
+   RODAPÉ
+======================================== */
+
+footer {
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 768px) {
+
+    main h1 {
+        font-size: 26px;
+    }
+
+    .painel-card {
+        padding: 18px;
+    }
+
+    .painel-card h2 {
+        font-size: 20px;
+    }
+
+    .lista-categorias {
+        gap: 8px;
+    }
+
+    .categoria-opcao {
+        padding: 8px 10px;
+    }
+
+    .acoes-veiculo {
+        min-width: 145px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .navbar-brand {
+        font-size: 21px;
+    }
+
+    .painel-card {
+        padding: 14px;
+    }
+
+    .btn {
+        font-size: 13px;
+    }
+
+}

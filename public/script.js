@@ -1,129 +1,116 @@
 
 // ========================================
-// NSCAR - INTEGRAÇÃO COM MYSQL
+// NSCAR - CATÁLOGO E DETALHES
 // ========================================
 
-const ENDERECO_API = "/api/carros";
 
-const WHATSAPP_NUMERO = "5588999999999";
+// ========================================
+// ELEMENTOS HTML
+// ========================================
 
-// Veículos recebidos do banco
+const listaVeiculos = document.getElementById("listaVeiculos");
+const campoPesquisa = document.getElementById("campoPesquisa");
+const formPesquisa = document.getElementById("formPesquisa");
+const tituloVeiculos = document.getElementById("titulo-veiculos");
+const contadorVeiculos = document.getElementById("contador-veiculos");
+const mensagemSemResultados = document.getElementById("mensagemSemResultados");
+const detalhesVeiculo = document.getElementById("detalhesVeiculo");
+
+
+// ========================================
+// VARIÁVEIS
+// ========================================
+
 let carros = [];
+let categoriaSelecionada = "todos";
+let termoPesquisa = "";
 
 
 // ========================================
-// CAMINHOS DAS IMAGENS
+// IMAGENS DOS VEÍCULOS
 // ========================================
 
 const imagensCarros = {
-    "SW4": "imagens/carros/sw4.jpg",
-    "Corolla Altis": "imagens/carros/corolla-altis.jpg",
-    "Corolla GLI": "imagens/carros/corolla-gli.jpg",
-    "Golf GTI": "imagens/carros/golf-gti.jpg",
-    "Polo GTI": "imagens/carros/polo.jpg",
-    "Civic": "imagens/carros/honda-civic.jpg",
-    "Lancer Evolution": "imagens/carros/lancer-evo.jpg"
-};
-
-
-// Logos das montadoras
-const logosMarcas = {
-    "Toyota": "imagens/marcas/toyota.png",
-    "Volkswagen": "imagens/marcas/volkswagen.svg",
-    "Honda": "imagens/marcas/honda.png",
-    "Mitsubishi": "imagens/marcas/mitsubishi.png"
+    "Gol": "imagens/carros/gol.jpg",
+    "Onix": "imagens/carros/onix.jpg",
+    "HB20": "imagens/carros/hb20.jpg",
+    "Civic": "imagens/carros/civic.jpg",
+    "Corolla": "imagens/carros/corolla.jpg",
+    "Porsche 911": "imagens/carros/porche-911.jpg",
+    "BMW M4 Competition": "imagens/carros/m4-competition.jpg",
+    "Nissan GT-R R35": "imagens/carros/gtr-r35.jpg"
 };
 
 
 // ========================================
-// FUNÇÕES AUXILIARES
+// FORMATAR PREÇO
 // ========================================
 
-// Evitar que dados do banco sejam interpretados como HTML
-function escaparHTML(valor) {
-
-    return String(valor ?? "").replace(/[&<>"']/g, caractere => {
-
-        const entidades = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
-
-        return entidades[caractere];
-
-    });
-
-}
-
-
-// Formatar preço
-function formatarPreco(valor) {
-
-    if (valor === null || valor === undefined || valor === "") {
-        return "Preço sob consulta";
-    }
-
-    return Number(valor).toLocaleString("pt-BR", {
+function formatarPreco(preco) {
+    return Number(preco || 0).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL"
     });
-
-}
-
-
-// Normalizar texto para pesquisa
-function normalizar(texto) {
-
-    return String(texto ?? "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim();
-
-}
-
-
-// Obter categorias do veículo
-function obterCategorias(carro) {
-
-    if (Array.isArray(carro.categorias)) {
-        return carro.categorias.map(normalizar);
-    }
-
-    return String(carro.categorias || "")
-        .split(",")
-        .map(normalizar)
-        .filter(Boolean);
-
 }
 
 
 // ========================================
-// CARREGAR VEÍCULOS DA API
+// NORMALIZAR TEXTO
+// ========================================
+
+function normalizarTexto(texto) {
+    return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
+
+// ========================================
+// OBTER IMAGEM DO VEÍCULO
+// ========================================
+
+function obterImagem(carro) {
+    return carro.imagem || imagensCarros[carro.modelo] || "imagens/sem-imagem.png";
+}
+
+
+// ========================================
+// BUSCAR VEÍCULOS NO BANCO
 // ========================================
 
 async function buscarCarros() {
+    try {
+        const resposta = await fetch("/api/carros");
 
-    const resposta = await fetch(ENDERECO_API);
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar veículos.");
+        }
 
-    if (!resposta.ok) {
-        throw new Error("Não foi possível consultar os veículos.");
+        carros = await resposta.json();
+
+        mostrarProdutos();
+
+    } catch (erro) {
+        console.error("Erro ao buscar veículos:", erro);
+
+        if (listaVeiculos) {
+            listaVeiculos.innerHTML = `
+                <p class="text-danger">
+                    Não foi possível carregar os veículos.
+                </p>
+            `;
+        }
     }
-
-    carros = await resposta.json();
-
 }
 
 
 // ========================================
-// CRIAR CARD
+// CRIAR CARD DO VEÍCULO
 // ========================================
 
 function criarCard(carro) {
-
     const card = document.createElement("a");
 
     card.className = "modelo-card carro";
@@ -135,537 +122,446 @@ function criarCard(carro) {
         `Ver detalhes de ${carro.marca} ${carro.modelo}`
     );
 
+    const imagemHTML = document.createElement("img");
 
-    const imagem = imagensCarros[carro.modelo] || "";
+    imagemHTML.className = "modelo-img";
+    imagemHTML.alt = `${carro.marca} ${carro.modelo}`;
+    imagemHTML.loading = "lazy";
+    imagemHTML.src = obterImagem(carro);
 
-    const logo = logosMarcas[carro.marca] || "";
+    imagemHTML.onerror = function () {
+        this.onerror = null;
+        this.src = "imagens/sem-imagem.png";
+    };
 
+    const conteudo = document.createElement("div");
+    conteudo.className = "modelo-info";
 
-    card.innerHTML = `
+    const marca = document.createElement("p");
+    marca.className = "modelo-marca";
+    marca.textContent = carro.marca || "";
 
-        <!-- FOTO DO VEÍCULO -->
-        <img
-            src="${escaparHTML(imagem)}"
-            class="carro-imagem"
-            alt="${escaparHTML(carro.modelo)}"
-            loading="lazy"
-        >
+    const modelo = document.createElement("h4");
+    modelo.className = "modelo-nome";
+    modelo.textContent = carro.modelo || "";
 
-        <!-- LOGO DA MONTADORA -->
-        <img
-            src="${escaparHTML(logo)}"
-            class="marca-logo"
-            alt="Logo ${escaparHTML(carro.marca)}"
-            loading="lazy"
-        >
+    const ano = document.createElement("p");
+    ano.className = "modelo-ano";
+    ano.textContent = `Ano: ${carro.ano || "-"}`;
 
-        <!-- INFORMAÇÕES -->
-        <div class="modelo-info">
+    const quilometragem = document.createElement("p");
+    quilometragem.className = "modelo-km";
+    quilometragem.textContent =
+        `${Number(carro.quilometragem || 0).toLocaleString("pt-BR")} km`;
 
-            <span>${escaparHTML(carro.marca)}</span>
+    const preco = document.createElement("h5");
+    preco.className = "modelo-preco";
+    preco.textContent = formatarPreco(carro.preco);
 
-            <h4 class="card-title">
-                ${escaparHTML(carro.modelo)}
-            </h4>
+    const categorias = document.createElement("p");
+    categorias.className = "modelo-categorias";
+    categorias.textContent = carro.categorias || "";
 
-            <p>
-                ${formatarPreco(carro.preco)}
-            </p>
+    conteudo.appendChild(marca);
+    conteudo.appendChild(modelo);
+    conteudo.appendChild(ano);
+    conteudo.appendChild(quilometragem);
+    conteudo.appendChild(preco);
+    conteudo.appendChild(categorias);
 
-            <span class="texto-detalhes">
-                Ver detalhes →
-            </span>
-
-        </div>
-
-    `;
-
-
-    // Se a logo não for encontrada, esconder a imagem
-    const imagemLogo = card.querySelector(".marca-logo");
-
-    if (!logo) {
-        imagemLogo.style.display = "none";
-    } else {
-
-        imagemLogo.addEventListener("error", () => {
-            imagemLogo.style.display = "none";
-        }, { once: true });
-
-    }
-
-
-    // Se a foto não for encontrada, esconder a imagem quebrada
-    const fotoCarro = card.querySelector(".carro-imagem");
-
-    if (!imagem) {
-        fotoCarro.style.display = "none";
-    } else {
-
-        fotoCarro.addEventListener("error", () => {
-            fotoCarro.style.display = "none";
-        }, { once: true });
-
-    }
-
+    card.appendChild(imagemHTML);
+    card.appendChild(conteudo);
 
     return card;
-
 }
 
 
 // ========================================
-// CATÁLOGO, PESQUISA E CATEGORIAS
+// EXIBIR VEÍCULOS
 // ========================================
 
-function iniciarCatalogo() {
+function mostrarProdutos() {
+    if (!listaVeiculos) return;
 
-    const lista = document.getElementById("listaVeiculos");
+    listaVeiculos.innerHTML = "";
 
-    if (!lista) return;
+    let resultado = [...carros];
 
-    const campoPesquisa =
-        document.getElementById("campoPesquisa");
+    if (categoriaSelecionada !== "todos") {
+        resultado = resultado.filter(carro => {
+            const categorias = normalizarTexto(carro.categorias);
 
-    const formulario =
-        document.getElementById("formPesquisa");
-
-    const titulo =
-        document.getElementById("titulo-veiculos");
-
-    const contador =
-        document.getElementById("contador-veiculos");
-
-    const mensagem =
-        document.getElementById("mensagemSemResultados");
-
-    const botoes =
-        document.querySelectorAll("[data-categoria]");
-
-    let categoriaAtiva = "todos";
-
-
-    function aplicarFiltros() {
-
-        const pesquisa = normalizar(
-            campoPesquisa ? campoPesquisa.value : ""
-        );
-
-        // Filtrar os veículos
-        const filtrados = carros.filter(carro => {
-
-            const categorias = obterCategorias(carro);
-
-            const pertenceCategoria =
-                categoriaAtiva === "todos" ||
-                categorias.includes(categoriaAtiva);
-
-            const dados = normalizar([
-
-                carro.marca,
-                carro.modelo,
-                carro.combustivel,
-                carro.ano,
-                carro.quilometragem,
-                carro.preco,
-                carro.categorias
-
-            ].join(" "));
-
-            const correspondePesquisa =
-                dados.includes(pesquisa);
-
-            return pertenceCategoria && correspondePesquisa;
-
+            return categorias
+                .split(",")
+                .map(categoria => categoria.trim())
+                .includes(normalizarTexto(categoriaSelecionada));
         });
+    }
 
+    if (termoPesquisa) {
+        const termos = normalizarTexto(termoPesquisa)
+            .split(/\s+/)
+            .filter(Boolean);
 
-        // Limpar a lista
-        lista.innerHTML = "";
+        resultado = resultado.filter(carro => {
 
-
-        // Criar os novos cards
-        filtrados.forEach(carro => {
-
-            lista.appendChild(criarCard(carro));
-
-        });
-
-
-        // Atualizar contador
-        if (contador) {
-
-            contador.textContent =
-                `${filtrados.length} veículos encontrados`;
-
-        }
-
-
-        // Atualizar mensagem
-        if (mensagem) {
-
-            mensagem.classList.toggle(
-                "d-none",
-                filtrados.length !== 0
+            const dadosCarro = normalizarTexto(
+                `${carro.marca} ${carro.modelo} ${carro.ano}`
             );
 
-        }
-
-
-        // Atualizar título
-        if (titulo) {
-
-            if (pesquisa) {
-
-                titulo.textContent =
-                    `Resultados para "${campoPesquisa.value}"`;
-
-            } else {
-
-                const nomes = {
-                    todos: "Todos os veículos",
-                    suv: "Veículos SUV",
-                    hatch: "Veículos Hatch",
-                    sedan: "Veículos Sedã",
-                    esportivos: "Veículos esportivos",
-                    "off-road": "Veículos Off-road"
-                };
-
-                titulo.textContent =
-                    nomes[categoriaAtiva];
-
-            }
-
-        }
-
-    }
-
-
-    // Cliques nas categorias do menu e da página
-    botoes.forEach(botao => {
-
-        botao.addEventListener("click", event => {
-
-            event.preventDefault();
-
-            categoriaAtiva = botao.dataset.categoria;
-
-            // Atualizar botão selecionado
-            document.querySelectorAll(".categoria-btn")
-                .forEach(item => {
-
-                    item.classList.toggle(
-                        "ativa",
-                        item.dataset.categoria === categoriaAtiva
-                    );
-
-                });
-
-            aplicarFiltros();
+            return termos.every(termo =>
+                dadosCarro.includes(termo)
+            );
 
         });
+    }
 
+    if (contadorVeiculos) {
+        contadorVeiculos.textContent =
+            `${resultado.length} veículo(s) encontrado(s)`;
+    }
+
+    if (resultado.length === 0) {
+        if (mensagemSemResultados) {
+            mensagemSemResultados.classList.remove("d-none");
+        }
+
+        return;
+    }
+
+    if (mensagemSemResultados) {
+        mensagemSemResultados.classList.add("d-none");
+    }
+
+    resultado.forEach(carro => {
+        listaVeiculos.appendChild(criarCard(carro));
     });
-
-
-    // Pesquisa enquanto digita
-    if (campoPesquisa) {
-
-        campoPesquisa.addEventListener("input", aplicarFiltros);
-
-    }
-
-
-    // Botão pesquisar
-    if (formulario) {
-
-        formulario.addEventListener("submit", event => {
-
-            event.preventDefault();
-
-            aplicarFiltros();
-
-        });
-
-    }
-
-
-    // Exibir todos os veículos
-    aplicarFiltros();
-
 }
 
 
 // ========================================
-// PÁGINA DE DETALHES DO VEÍCULO
+// CARREGAR CATEGORIAS
+// ========================================
+
+async function carregarCategorias() {
+    try {
+        const resposta = await fetch("/api/categorias");
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao carregar categorias.");
+        }
+
+        const categorias = await resposta.json();
+
+        const menuCategorias = document.querySelector(
+            "#navbarCategorias + .dropdown-menu"
+        );
+
+        if (!menuCategorias) return;
+
+        menuCategorias.innerHTML = "";
+
+        const itemTodos = document.createElement("li");
+        const linkTodos = document.createElement("a");
+
+        linkTodos.className = "dropdown-item";
+        linkTodos.href = "#";
+        linkTodos.textContent = "Todos os veículos";
+        linkTodos.dataset.categoria = "todos";
+
+        itemTodos.appendChild(linkTodos);
+        menuCategorias.appendChild(itemTodos);
+
+        categorias.forEach(categoria => {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+
+            link.className = "dropdown-item";
+            link.href = "#";
+            link.textContent = categoria.nome_tipo;
+            link.dataset.categoria = categoria.nome_tipo;
+
+            item.appendChild(link);
+            menuCategorias.appendChild(item);
+        });
+
+    } catch (erro) {
+        console.error("Erro ao carregar categorias:", erro);
+    }
+}
+
+
+// ========================================
+// FILTRO DOS BOTÕES DE CATEGORIA
+// ========================================
+
+document.querySelectorAll(".categoria-btn").forEach(botao => {
+    botao.addEventListener("click", function () {
+        categoriaSelecionada = this.dataset.categoria;
+
+        termoPesquisa = "";
+
+        if (campoPesquisa) {
+            campoPesquisa.value = "";
+        }
+
+        document.querySelectorAll(".categoria-btn").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+        if (tituloVeiculos) {
+            tituloVeiculos.textContent = this.textContent.trim();
+        }
+
+        mostrarProdutos();
+    });
+});
+
+
+// ========================================
+// FILTRO DO MENU DE CATEGORIAS
+// ========================================
+
+document.addEventListener("click", function (evento) {
+    const link = evento.target.closest("[data-categoria]");
+
+    if (!link) return;
+
+    evento.preventDefault();
+
+    categoriaSelecionada = link.dataset.categoria;
+    termoPesquisa = "";
+
+    if (campoPesquisa) {
+        campoPesquisa.value = "";
+    }
+
+    document.querySelectorAll(".categoria-btn").forEach(botao => {
+        botao.classList.remove("active");
+    });
+
+    if (tituloVeiculos) {
+        tituloVeiculos.textContent =
+            categoriaSelecionada === "todos"
+                ? "Todos os veículos"
+                : link.textContent.trim();
+    }
+
+    mostrarProdutos();
+});
+
+
+// ========================================
+// PESQUISAR VEÍCULOS
+// ========================================
+
+if (formPesquisa) {
+    formPesquisa.addEventListener("submit", function (evento) {
+        evento.preventDefault();
+
+        termoPesquisa = normalizarTexto(campoPesquisa.value);
+        categoriaSelecionada = "todos";
+
+        if (tituloVeiculos) {
+            tituloVeiculos.textContent = termoPesquisa
+                ? `Pesquisa: ${campoPesquisa.value}`
+                : "Todos os veículos";
+        }
+
+        document.querySelectorAll(".categoria-btn").forEach(botao => {
+            botao.classList.remove("active");
+        });
+
+        mostrarProdutos();
+    });
+}
+
+
+// ========================================
+// PESQUISA AUTOMÁTICA
+// ========================================
+
+if (campoPesquisa) {
+    campoPesquisa.addEventListener("input", function () {
+        termoPesquisa = normalizarTexto(this.value);
+        categoriaSelecionada = "todos";
+
+        if (tituloVeiculos) {
+            tituloVeiculos.textContent = termoPesquisa
+                ? `Pesquisa: ${this.value}`
+                : "Todos os veículos";
+        }
+
+        mostrarProdutos();
+    });
+}
+
+
+// ========================================
+// VERIFICAR ADMINISTRADOR
+// ========================================
+
+async function verificarAdmin() {
+    try {
+        const resposta = await fetch("/api/admin/me");
+
+        const dados = await resposta.json();
+
+        const menuAdicionar = document.getElementById("menuAdicionar");
+
+        if (menuAdicionar) {
+            menuAdicionar.style.display = dados.admin ? "block" : "none";
+        }
+
+    } catch (erro) {
+        console.error("Erro ao verificar administrador:", erro);
+    }
+}
+
+
+// ========================================
+// CARREGAR DETALHES DO VEÍCULO
 // ========================================
 
 async function iniciarDetalhes() {
-
-    const area = document.getElementById("detalhesVeiculo");
-
-    if (!area) return;
-
-    const parametros =
-        new URLSearchParams(window.location.search);
+    const parametros = new URLSearchParams(window.location.search);
 
     const id = parametros.get("id");
 
-    if (!id || !/^[1-9]\d*$/.test(id)) {
-
-        area.textContent = "Identificador do veículo inválido.";
-
+    if (!id) {
+        detalhesVeiculo.innerHTML = `
+            <div class="alert alert-danger">
+                Nenhum veículo foi selecionado.
+            </div>
+        `;
         return;
-
     }
 
-
     try {
-
-        // Buscar o veículo específico no banco
-        const resposta = await fetch(
-            `${ENDERECO_API}/${encodeURIComponent(id)}`
-        );
+        const resposta = await fetch(`/api/carros/${encodeURIComponent(id)}`);
 
         if (!resposta.ok) {
-
-            throw new Error(
-                resposta.status === 404
-                    ? "Veículo não encontrado."
-                    : "Erro ao carregar os detalhes."
-            );
-
+            throw new Error("Não foi possível buscar os dados do veículo.");
         }
 
         const carro = await resposta.json();
 
+        if (!carro || !carro.idcarros) {
+            throw new Error("Veículo não encontrado.");
+        }
 
-        const imagem = imagensCarros[carro.modelo] || "";
+        const imagem = obterImagem(carro);
 
-        const logo = logosMarcas[carro.marca] || "";
+        detalhesVeiculo.innerHTML = `
+            <div class="row g-4 align-items-start">
 
-        const categorias = obterCategorias(carro);
-
-
-        // Dados que ainda não estão cadastrados no banco
-        const ano = carro.ano || "Não informado";
-
-        const km = carro.quilometragem === null
-            ? "Não informada"
-            : `${Number(carro.quilometragem).toLocaleString("pt-BR")} km`;
-
-        const combustivel = carro.combustivel || "Não informado";
-
-
-        // Criar mensagem para o WhatsApp
-        const mensagemWhatsApp =
-            `Olá! Tenho interesse no veículo ${carro.marca} ${carro.modelo}, anunciado por ${formatarPreco(carro.preco)}. Gostaria de mais informações.`;
-
-        const linkWhatsApp =
-            `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagemWhatsApp)}`;
-
-
-        // Montar página de detalhes
-        area.innerHTML = `
-
-            <a href="index.html" class="link-voltar">
-                ← Voltar para os veículos
-            </a>
-
-            <div class="detalhe-grid">
-
-                <!-- FOTO DO CARRO -->
-                <section class="galeria-carro">
-
+                <div class="col-lg-7">
                     <img
-                        src="${escaparHTML(imagem)}"
-                        alt="${escaparHTML(carro.modelo)}"
-                        class="foto-principal"
-                        id="fotoPrincipal"
+                        id="imagemDetalhes"
+                        src="${imagem}"
+                        alt="${carro.marca || ""} ${carro.modelo || ""}"
+                        class="img-fluid rounded shadow-sm"
+                        style="width:100%; height:420px; object-fit:contain; background:#f1f1f1;"
                     >
+                </div>
 
-                </section>
+                <div class="col-lg-5">
 
+                    <h2 class="fw-bold">
+                        ${carro.marca || ""} ${carro.modelo || ""}
+                    </h2>
 
-                <!-- INFORMAÇÕES DO CARRO -->
-                <section class="caixa-informacoes">
-
-                    ${logo ? `
-                        <img
-                            src="${escaparHTML(logo)}"
-                            alt="Logo ${escaparHTML(carro.marca)}"
-                            style="width:55px;height:55px;object-fit:contain;margin-bottom:15px;"
-                        >
-                    ` : ""}
-
-                    <span class="badge text-bg-dark">
-                        ${escaparHTML(categorias.join(" / ") || "Veículo")}
-                    </span>
-
-                    <h1 class="mt-3 fw-bold">
-                        ${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}
-                    </h1>
-
-                    <div class="preco-detalhe">
+                    <h3 class="text-primary mb-4">
                         ${formatarPreco(carro.preco)}
-                    </div>
+                    </h3>
 
                     <hr>
 
-                    <h5 class="fw-bold">Ficha técnica</h5>
+                    <p><strong>Ano:</strong> ${carro.ano || "-"}</p>
 
-                    <div class="tabela-caracteristicas">
+                    <p>
+                        <strong>Quilometragem:</strong>
+                        ${Number(carro.quilometragem || 0).toLocaleString("pt-BR")} km
+                    </p>
 
-                        <div class="caracteristica">
-                            <small>Marca</small>
-                            <strong>${escaparHTML(carro.marca)}</strong>
-                        </div>
+                    <p>
+                        <strong>Combustível:</strong>
+                        ${carro.combustivel || "-"}
+                    </p>
 
-                        <div class="caracteristica">
-                            <small>Modelo</small>
-                            <strong>${escaparHTML(carro.modelo)}</strong>
-                        </div>
+                    <p>
+                        <strong>Câmbio:</strong>
+                        ${carro.cambio || "-"}
+                    </p>
 
-                        <div class="caracteristica">
-                            <small>Ano</small>
-                            <strong>${escaparHTML(ano)}</strong>
-                        </div>
-
-                        <div class="caracteristica">
-                            <small>Quilometragem</small>
-                            <strong>${escaparHTML(km)}</strong>
-                        </div>
-
-                        <div class="caracteristica">
-                            <small>Combustível</small>
-                            <strong>${escaparHTML(combustivel)}</strong>
-                        </div>
-
-                        <div class="caracteristica">
-                            <small>Categorias</small>
-                            <strong>${escaparHTML(categorias.join(", "))}</strong>
-                        </div>
-
-                    </div>
+                    <p>
+                        <strong>Categorias:</strong>
+                        ${carro.categorias || "-"}
+                    </p>
 
                     <a
-                        href="${linkWhatsApp}"
-                        class="btn-whatsapp"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Conversar pelo WhatsApp
-                    </a>
+    href="https://web.whatsapp.com/"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn-whatsapp"
+>
+    <i class="bi bi-whatsapp"></i>
+    Tenho interesse neste veículo
+</a>
 
-                </section>
+
+
+                    
+
+                </div>
 
             </div>
-
-
-            <!-- DESCRIÇÃO -->
-            <section class="caixa-informacoes mt-4">
-
-                <h4 class="fw-bold">
-                    Sobre este veículo
-                </h4>
-
-                <p class="text-muted mb-0">
-                    Entre em contato com a NSCAR para consultar
-                    a disponibilidade e as condições de pagamento
-                    do ${escaparHTML(carro.marca)} ${escaparHTML(carro.modelo)}.
-                </p>
-
-            </section>
-
         `;
 
+        const imagemDetalhes = document.getElementById("imagemDetalhes");
 
-        // Caso a foto não exista
-        const foto = document.getElementById("fotoPrincipal");
-
-        if (!imagem) {
-            foto.style.display = "none";
-        } else {
-
-            foto.addEventListener("error", () => {
-                foto.style.display = "none";
-            }, { once: true });
-
-        }
-
-
-        document.title =
-            `${carro.marca} ${carro.modelo} | NSCAR`;
-
+        imagemDetalhes.onerror = function () {
+            this.onerror = null;
+            this.src = "imagens/sem-imagem.png";
+        };
 
     } catch (erro) {
+        console.error("Erro ao carregar detalhes:", erro);
 
-        console.error("Erro nos detalhes:", erro);
-
-        area.innerHTML = `
-
-            <div class="alert alert-warning">
-
-                ${escaparHTML(erro.message)}
-
-                <br>
-
-                <a href="index.html">
-                    Voltar para os veículos
+        detalhesVeiculo.innerHTML = `
+            <div class="alert alert-danger">
+                <h5>Não foi possível carregar este veículo.</h5>
+                <p>${erro.message}</p>
+                <a href="index.html" class="btn btn-dark">
+                    Voltar aos veículos
                 </a>
-
             </div>
-
         `;
-
     }
-
 }
 
 
 // ========================================
-// INICIALIZAÇÃO DO SITE
+// INICIAR CATÁLOGO
 // ========================================
 
-document.addEventListener("DOMContentLoaded", async () => {
-
-    const lista =
-        document.getElementById("listaVeiculos");
-
-    const areaDetalhes =
-        document.getElementById("detalhesVeiculo");
-
-
-    // PÁGINA INICIAL
-    if (lista) {
-
-        try {
-
-            await buscarCarros();
-
-            iniciarCatalogo();
-
-        } catch (erro) {
-
-            console.error("Erro ao carregar catálogo:", erro);
-
-            lista.innerHTML = `
-                <p class="alert alert-danger">
-                    Não foi possível carregar os veículos.
-                    Confira se o servidor e o banco de dados estão funcionando.
-                </p>
-            `;
-
-        }
-
-    }
+async function iniciarSite() {
+    await Promise.all([
+        buscarCarros(),
+        carregarCategorias(),
+        verificarAdmin()
+    ]);
+}
 
 
-    // PÁGINA INDIVIDUAL
-    if (areaDetalhes) {
+// ========================================
+// IDENTIFICAR A PÁGINA
+// ========================================
 
-        await iniciarDetalhes();
-
-    }
-
-});
+if (detalhesVeiculo) {
+    iniciarDetalhes();
+} else if (listaVeiculos) {
+    iniciarSite();
+}
