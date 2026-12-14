@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>NSCAR | Adicionar veículos</title>
+    <title>NSCAR | Painel administrativo</title>
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -43,63 +43,33 @@
 
                 <div class="col-md-6 mb-3">
                     <label for="marca" class="form-label">Marca</label>
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="marca"
-                        required
-                    >
+                    <input type="text" class="form-control" id="marca" required>
                 </div>
 
                 <div class="col-md-6 mb-3">
                     <label for="modelo" class="form-label">Modelo</label>
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="modelo"
-                        required
-                    >
+                    <input type="text" class="form-control" id="modelo" required>
                 </div>
 
                 <div class="col-md-4 mb-3">
                     <label for="ano" class="form-label">Ano</label>
-                    <input
-                        type="number"
-                        class="form-control"
-                        id="ano"
-                        required
-                    >
+                    <input type="number" class="form-control" id="ano" required>
                 </div>
 
                 <div class="col-md-4 mb-3">
                     <label for="preco" class="form-label">Preço</label>
-                    <input
-                        type="number"
-                        step="0.01"
-                        class="form-control"
-                        id="preco"
-                        required
-                    >
+                    <input type="number" step="0.01" class="form-control" id="preco" required>
                 </div>
 
                 <div class="col-md-4 mb-3">
                     <label for="quilometragem" class="form-label">
                         Quilometragem
                     </label>
-
-                    <input
-                        type="number"
-                        class="form-control"
-                        id="quilometragem"
-                        required
-                    >
+                    <input type="number" class="form-control" id="quilometragem" required>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label for="combustivel" class="form-label">
-                        Combustível
-                    </label>
-
+                    <label for="combustivel" class="form-label">Combustível</label>
                     <select class="form-select" id="combustivel" required>
                         <option value="">Selecione</option>
                         <option value="Flex">Flex</option>
@@ -112,7 +82,6 @@
 
                 <div class="col-md-6 mb-3">
                     <label for="cambio" class="form-label">Câmbio</label>
-
                     <select class="form-select" id="cambio" required>
                         <option value="">Selecione</option>
                         <option value="Manual">Manual</option>
@@ -124,10 +93,7 @@
             </div>
 
             <div class="mb-3">
-                <label for="imagem" class="form-label">
-                    Imagem do veículo
-                </label>
-
+                <label for="imagem" class="form-label">Imagem do veículo</label>
                 <input
                     type="file"
                     class="form-control"
@@ -152,17 +118,12 @@
 
             <div class="mb-4">
                 <label class="form-label">Categorias</label>
-
                 <div id="listaCategorias" class="d-flex flex-wrap gap-3">
                     Carregando categorias...
                 </div>
             </div>
 
-            <button
-                type="submit"
-                class="btn btn-primary"
-                id="botaoSalvarCarro"
-            >
+            <button type="submit" class="btn btn-primary" id="botaoSalvarCarro">
                 Salvar veículo
             </button>
 
@@ -187,25 +148,12 @@
                 <label for="nome_tipo" class="form-label">
                     Nome da categoria
                 </label>
-
-                <input
-                    type="text"
-                    class="form-control"
-                    id="nome_tipo"
-                    required
-                >
+                <input type="text" class="form-control" id="nome_tipo" required>
             </div>
 
             <div class="mb-3">
-                <label for="descricao" class="form-label">
-                    Descrição
-                </label>
-
-                <textarea
-                    class="form-control"
-                    id="descricao"
-                    rows="3"
-                ></textarea>
+                <label for="descricao" class="form-label">Descrição</label>
+                <textarea class="form-control" id="descricao" rows="3"></textarea>
             </div>
 
             <button type="submit" class="btn btn-success">
@@ -213,6 +161,39 @@
             </button>
 
         </form>
+
+        <!-- GERENCIAMENTO DE CATEGORIAS -->
+
+        <hr class="my-5">
+
+        <h3 class="mb-3">Categorias cadastradas</h3>
+
+        <div class="table-responsive">
+
+            <table class="table table-striped table-bordered align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Categoria</th>
+                        <th>Descrição</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabelaCategorias">
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            Carregando categorias...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- LISTAGEM DE VEÍCULOS -->
 
         <hr class="my-5">
 

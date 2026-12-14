@@ -7,6 +7,7 @@ const formCarro = document.getElementById("formCarro");
 const formCategoria = document.getElementById("formCategoria");
 
 const tabelaVeiculos = document.getElementById("tabelaVeiculos");
+const tabelaCategorias = document.getElementById("tabelaCategorias");
 const listaCategorias = document.getElementById("listaCategorias");
 
 const inputImagem = document.getElementById("imagem");
@@ -28,31 +29,26 @@ let urlImagemTemporaria = null;
 async function verificarAdmin() {
     try {
         const resposta = await fetch("/api/admin/me");
-
         const dados = await resposta.json();
 
         if (!resposta.ok || !dados.admin) {
             alert("Você precisa entrar como administrador.");
-
             window.location.href = "login.html";
-
             return false;
         }
 
         return true;
 
     } catch (erro) {
-        console.error("Erro ao verificar administrador:", erro);
-
+        console.error(erro);
         alert("Não foi possível verificar o acesso.");
-
         return false;
     }
 }
 
 
 // ========================================
-// CARREGAR CATEGORIAS
+// CARREGAR CATEGORIAS NOS CHECKBOXES
 // ========================================
 
 async function carregarCategorias(idsSelecionados = []) {
@@ -99,7 +95,6 @@ async function carregarCategorias(idsSelecionados = []) {
 
     } catch (erro) {
         console.error(erro);
-
         listaCategorias.textContent = "Erro ao carregar categorias.";
     }
 }
@@ -119,7 +114,191 @@ function obterCategoriasSelecionadas() {
 
 
 // ========================================
-// PREVISUALIZAÇÃO DA IMAGEM
+// LISTAR CATEGORIAS CADASTRADAS
+// ========================================
+
+async function carregarTabelaCategorias() {
+    try {
+        const resposta = await fetch("/api/admin/categorias");
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao carregar categorias.");
+        }
+
+        const categorias = await resposta.json();
+
+        tabelaCategorias.innerHTML = "";
+
+        if (categorias.length === 0) {
+            tabelaCategorias.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center">
+                        Nenhuma categoria cadastrada.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        categorias.forEach(categoria => {
+            const linha = document.createElement("tr");
+
+            const colunaId = document.createElement("td");
+            colunaId.textContent = categoria.idTipo_carros;
+
+            const colunaNome = document.createElement("td");
+            colunaNome.textContent = categoria.nome_tipo;
+
+            const colunaDescricao = document.createElement("td");
+            colunaDescricao.textContent = categoria.descricao || "-";
+
+            const colunaAcoes = document.createElement("td");
+
+            const botaoEditar = document.createElement("button");
+            botaoEditar.type = "button";
+            botaoEditar.className = "btn btn-warning btn-sm me-2";
+            botaoEditar.textContent = "Editar";
+
+            botaoEditar.addEventListener("click", () => {
+                editarCategoria(categoria);
+            });
+
+            const botaoExcluir = document.createElement("button");
+            botaoExcluir.type = "button";
+            botaoExcluir.className = "btn btn-danger btn-sm";
+            botaoExcluir.textContent = "Excluir";
+
+            botaoExcluir.addEventListener("click", () => {
+                excluirCategoria(categoria.idTipo_carros);
+            });
+
+            colunaAcoes.appendChild(botaoEditar);
+            colunaAcoes.appendChild(botaoExcluir);
+
+            linha.appendChild(colunaId);
+            linha.appendChild(colunaNome);
+            linha.appendChild(colunaDescricao);
+            linha.appendChild(colunaAcoes);
+
+            tabelaCategorias.appendChild(linha);
+        });
+
+    } catch (erro) {
+        console.error("Erro ao listar categorias:", erro);
+
+        tabelaCategorias.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center text-danger">
+                    Erro ao carregar categorias.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// ========================================
+// EDITAR CATEGORIA
+// ========================================
+
+async function editarCategoria(categoria) {
+    const novoNome = prompt(
+        "Digite o novo nome da categoria:",
+        categoria.nome_tipo
+    );
+
+    if (novoNome === null) return;
+
+    if (!novoNome.trim()) {
+        alert("O nome da categoria não pode ficar vazio.");
+        return;
+    }
+
+    const novaDescricao = prompt(
+        "Digite a nova descrição:",
+        categoria.descricao || ""
+    );
+
+    if (novaDescricao === null) return;
+
+    try {
+        const resposta = await fetch(
+            `/api/admin/categorias/${categoria.idTipo_carros}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    nome_tipo: novoNome.trim(),
+                    descricao: novaDescricao.trim()
+                })
+            }
+        );
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                dados.erro || dados.mensagem || "Erro ao editar categoria."
+            );
+        }
+
+        alert("Categoria atualizada com sucesso!");
+
+        await carregarTabelaCategorias();
+        await carregarCategorias();
+        await carregarVeiculos();
+
+    } catch (erro) {
+        console.error(erro);
+        alert(erro.message);
+    }
+}
+
+
+// ========================================
+// EXCLUIR CATEGORIA
+// ========================================
+
+async function excluirCategoria(id) {
+    const confirmar = confirm(
+        "Tem certeza que deseja excluir esta categoria?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+        const resposta = await fetch(
+            `/api/admin/categorias/${id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                dados.erro || dados.mensagem || "Erro ao excluir categoria."
+            );
+        }
+
+        alert("Categoria excluída com sucesso!");
+
+        await carregarTabelaCategorias();
+        await carregarCategorias();
+        await carregarVeiculos();
+
+    } catch (erro) {
+        console.error(erro);
+        alert(erro.message);
+    }
+}
+
+
+// ========================================
+// PRÉ-VISUALIZAÇÃO DA IMAGEM
 // ========================================
 
 inputImagem.addEventListener("change", function () {
@@ -147,7 +326,6 @@ inputImagem.addEventListener("change", function () {
 
         this.value = "";
         previewImagem.style.display = "none";
-
         return;
     }
 
@@ -156,7 +334,6 @@ inputImagem.addEventListener("change", function () {
 
         this.value = "";
         previewImagem.style.display = "none";
-
         return;
     }
 
@@ -168,7 +345,7 @@ inputImagem.addEventListener("change", function () {
 
 
 // ========================================
-// LIMPAR FORMULÁRIO
+// LIMPAR FORMULÁRIO DE VEÍCULO
 // ========================================
 
 function limparFormulario() {
@@ -177,7 +354,6 @@ function limparFormulario() {
     document.getElementById("idcarros").value = "";
 
     botaoSalvarCarro.textContent = "Salvar veículo";
-
     botaoCancelarEdicao.style.display = "none";
 
     if (urlImagemTemporaria) {
@@ -200,7 +376,6 @@ formCarro.addEventListener("submit", async function (evento) {
     evento.preventDefault();
 
     const id = document.getElementById("idcarros").value;
-
     const categorias = obterCategoriasSelecionadas();
 
     if (categorias.length === 0) {
@@ -226,7 +401,6 @@ formCarro.addEventListener("submit", async function (evento) {
     );
 
     formData.append("cambio", document.getElementById("cambio").value);
-
     formData.append("categorias", JSON.stringify(categorias));
 
     if (inputImagem.files.length > 0) {
@@ -251,7 +425,9 @@ formCarro.addEventListener("submit", async function (evento) {
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-            throw new Error(dados.erro || dados.mensagem || "Erro ao salvar veículo.");
+            throw new Error(
+                dados.erro || dados.mensagem || "Erro ao salvar veículo."
+            );
         }
 
         alert(id
@@ -265,14 +441,15 @@ formCarro.addEventListener("submit", async function (evento) {
 
     } catch (erro) {
         console.error("Erro ao salvar veículo:", erro);
-
         alert(erro.message);
 
     } finally {
         botaoSalvarCarro.disabled = false;
-        botaoSalvarCarro.textContent = id
-            ? "Atualizar veículo"
-            : "Salvar veículo";
+
+        botaoSalvarCarro.textContent =
+            document.getElementById("idcarros").value
+                ? "Atualizar veículo"
+                : "Salvar veículo";
     }
 });
 
@@ -285,7 +462,6 @@ formCategoria.addEventListener("submit", async function (evento) {
     evento.preventDefault();
 
     const nome = document.getElementById("nome_tipo").value.trim();
-
     const descricao = document.getElementById("descricao").value.trim();
 
     if (!nome) {
@@ -296,11 +472,9 @@ formCategoria.addEventListener("submit", async function (evento) {
     try {
         const resposta = await fetch("/api/admin/categorias", {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 nome_tipo: nome,
                 descricao: descricao
@@ -310,7 +484,9 @@ formCategoria.addEventListener("submit", async function (evento) {
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-            throw new Error(dados.erro || dados.mensagem || "Erro ao cadastrar categoria.");
+            throw new Error(
+                dados.erro || dados.mensagem || "Erro ao cadastrar categoria."
+            );
         }
 
         alert("Categoria cadastrada com sucesso!");
@@ -318,12 +494,11 @@ formCategoria.addEventListener("submit", async function (evento) {
         formCategoria.reset();
 
         await carregarCategorias();
-
+        await carregarTabelaCategorias();
         await carregarVeiculos();
 
     } catch (erro) {
         console.error(erro);
-
         alert(erro.message);
     }
 });
@@ -353,7 +528,6 @@ async function carregarVeiculos() {
                     </td>
                 </tr>
             `;
-
             return;
         }
 
@@ -361,31 +535,21 @@ async function carregarVeiculos() {
             const linha = document.createElement("tr");
 
             const imagem = carro.imagem
-                ? carro.imagem
-                : "";
-
-            const colunaImagem = imagem
-                ? `<img src="${imagem}" alt="Veículo" width="90" height="60" style="object-fit:cover;">`
+                ? `<img src="${carro.imagem}" alt="Veículo" width="90" height="60" style="object-fit:cover;">`
                 : "Sem imagem";
 
             linha.innerHTML = `
                 <td>${carro.idcarros}</td>
-
-                <td>${colunaImagem}</td>
-
+                <td>${imagem}</td>
                 <td>${carro.marca} ${carro.modelo}</td>
-
                 <td>${carro.ano ?? "-"}</td>
-
                 <td>
                     ${Number(carro.preco).toLocaleString("pt-BR", {
                         style: "currency",
                         currency: "BRL"
                     })}
                 </td>
-
                 <td>${carro.categorias || "-"}</td>
-
                 <td>
                     <button
                         class="btn btn-warning btn-sm mb-1"
@@ -439,6 +603,7 @@ async function editarCarro(id) {
         document.getElementById("modelo").value = carro.modelo || "";
         document.getElementById("ano").value = carro.ano || "";
         document.getElementById("preco").value = carro.preco || "";
+
         document.getElementById("quilometragem").value =
             carro.quilometragem ?? "";
 
@@ -481,7 +646,6 @@ async function editarCarro(id) {
 
     } catch (erro) {
         console.error(erro);
-
         alert(erro.message);
     }
 }
@@ -496,9 +660,7 @@ async function excluirCarro(id) {
         "Tem certeza que deseja excluir este veículo?"
     );
 
-    if (!confirmar) {
-        return;
-    }
+    if (!confirmar) return;
 
     try {
         const resposta = await fetch(`/api/admin/carros/${id}`, {
@@ -508,7 +670,9 @@ async function excluirCarro(id) {
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-            throw new Error(dados.erro || dados.mensagem || "Erro ao excluir veículo.");
+            throw new Error(
+                dados.erro || dados.mensagem || "Erro ao excluir veículo."
+            );
         }
 
         alert("Veículo excluído com sucesso!");
@@ -517,7 +681,6 @@ async function excluirCarro(id) {
 
     } catch (erro) {
         console.error(erro);
-
         alert(erro.message);
     }
 }
@@ -531,7 +694,7 @@ botaoCancelarEdicao.addEventListener("click", limparFormulario);
 
 
 // ========================================
-// ATUALIZAR LISTA
+// ATUALIZAR LISTA DE VEÍCULOS
 // ========================================
 
 botaoAtualizarLista.addEventListener("click", carregarVeiculos);
@@ -543,19 +706,21 @@ botaoAtualizarLista.addEventListener("click", carregarVeiculos);
 
 botaoSair.addEventListener("click", async function () {
     try {
-        await fetch("/api/logout", {
+        const resposta = await fetch("/api/admin/logout", {
             method: "POST"
         });
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao encerrar a sessão.");
+        }
 
         window.location.href = "login.html";
 
     } catch (erro) {
         console.error(erro);
-
         alert("Não foi possível sair.");
     }
 });
-
 
 // ========================================
 // INICIAR PAINEL
@@ -569,7 +734,7 @@ async function iniciarPainel() {
     }
 
     await carregarCategorias();
-
+    await carregarTabelaCategorias();
     await carregarVeiculos();
 }
 

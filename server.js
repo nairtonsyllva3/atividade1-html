@@ -1,4 +1,3 @@
-
 // ========================================
 // SERVIDOR NSCAR
 // Node.js + Express + MySQL
@@ -74,9 +73,12 @@ const conexao = mysql.createPool({
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_NAME || "nscar",
+
     waitForConnections: true,
     connectionLimit: 10,
-    queueLimit: 0
+    queueLimit: 0,
+
+    allowPublicKeyRetrieval: true
 });
 
 // ========================================
@@ -376,7 +378,6 @@ app.get("/api/categorias", async (req, res) => {
         });
     }
 });
-
 // ========================================
 // LISTAR CATEGORIAS - ADMIN
 // ========================================
@@ -431,6 +432,119 @@ app.post("/api/admin/categorias", exigirAdmin, async (req, res) => {
 
         res.status(500).json({
             erro: "Não foi possível cadastrar a categoria."
+        });
+    }
+});
+
+// ========================================
+// EDITAR CATEGORIA
+// ========================================
+
+app.put("/api/admin/categorias/:id", exigirAdmin, async (req, res) => {
+    const id = Number(req.params.id);
+    const { nome_tipo, descricao } = req.body;
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            erro: "ID da categoria inválido."
+        });
+    }
+
+    if (!nome_tipo || !nome_tipo.trim()) {
+        return res.status(400).json({
+            erro: "Informe o nome da categoria."
+        });
+    }
+
+    try {
+        const [resultado] = await conexao.execute(
+            `UPDATE tipo_carros
+             SET nome_tipo = ?, descricao = ?
+             WHERE idTipo_carros = ?`,
+            [nome_tipo.trim(), descricao ? descricao.trim() : null, id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            const [categorias] = await conexao.execute(
+                "SELECT idTipo_carros FROM tipo_carros WHERE idTipo_carros = ?",
+                [id]
+            );
+
+            if (categorias.length === 0) {
+                return res.status(404).json({
+                    erro: "Categoria não encontrada."
+                });
+            }
+        }
+
+        res.json({
+            sucesso: true,
+            mensagem: "Categoria atualizada com sucesso!"
+        });
+
+    } catch (erro) {
+        console.error("Erro ao editar categoria:", erro);
+
+        res.status(500).json({
+            erro: "Não foi possível editar a categoria."
+        });
+    }
+});
+
+// ========================================
+// EXCLUIR CATEGORIA
+// ========================================
+
+app.delete("/api/admin/categorias/:id", exigirAdmin, async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            erro: "ID da categoria inválido."
+        });
+    }
+
+    try {
+        const [categorias] = await conexao.execute(
+            "SELECT idTipo_carros FROM tipo_carros WHERE idTipo_carros = ?",
+            [id]
+        );
+
+        if (categorias.length === 0) {
+            return res.status(404).json({
+                erro: "Categoria não encontrada."
+            });
+        }
+
+        // Impede excluir uma categoria que ainda esteja vinculada a veículos.
+        const [vinculos] = await conexao.execute(
+            `SELECT COUNT(*) AS total
+             FROM carros_tipos
+             WHERE idtipo_carros = ?`,
+            [id]
+        );
+
+        if (Number(vinculos[0].total) > 0) {
+            return res.status(409).json({
+                erro: "Esta categoria está vinculada a veículos. Altere os vínculos dos veículos antes de excluí-la."
+            });
+        }
+
+        await conexao.execute(
+            "DELETE FROM tipo_carros WHERE idTipo_carros = ?",
+            [id]
+        );
+
+        res.json({
+            sucesso: true,
+            mensagem: "Categoria excluída com sucesso!"
+        });
+
+    } catch (erro) {
+        console.error("Erro ao excluir categoria:", erro);
+
+        res.status(500).json({
+            erro: "Não foi possível excluir a categoria."
         });
     }
 });
@@ -597,7 +711,6 @@ app.get("/api/admin/carros", exigirAdmin, async (req, res) => {
         });
     }
 });
-
 // ========================================
 // EDITAR VEÍCULO COM UPLOAD OPCIONAL
 // ========================================
